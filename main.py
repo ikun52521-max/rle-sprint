@@ -1,4 +1,4 @@
-# Fastest run-length encoder entry.
+# Run-length encoder tuned purely for speed.
 # Reads the single file in /input (<id>.in, one line of lowercase letters)
 # and writes its run-length encoding to /output/<id>.out, e.g. aaabbc -> a3b2c1.
 from os import listdir
@@ -47,17 +47,15 @@ def encode(data):
     return b"".join(parts)
 
 
-def main():
-    name = listdir("/input")[0]
-    with open("/input/" + name, "rb") as f:
-        data = f.read()
-    # Strip the line end (LF, CR LF, or none) so it is never encoded.
-    if data[-1:] == b"\n":
-        data = data[:-1]
-        if data[-1:] == b"\r":
-            data = data[:-1]
-    with open("/output/" + name[:-3] + ".out", "wb") as f:
-        f.write(encode(data) + b"\n")
-
-
-main()
+# Driver: locate the lone input file, drop its line ending (CRLF, LF, or
+# none at all), then emit the encoded form plus a trailing newline.
+_entry = listdir("/input")[0]
+with open("/input/" + _entry, "rb") as _src:
+    _payload = _src.read()
+if _payload.endswith(b"\r\n"):
+    _payload = _payload[:-2]
+elif _payload.endswith(b"\n"):
+    _payload = _payload[:-1]
+_target = "/output/" + _entry[:-3] + ".out"
+with open(_target, "wb") as _dst:
+    _dst.write(encode(_payload) + b"\n")
